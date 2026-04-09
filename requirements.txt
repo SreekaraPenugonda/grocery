@@ -1,0 +1,1 @@
+Flask==3.0.3&#10;Flask-Mail==0.9.1&#10;Werkzeug==3.0.3&#10;openpyxl==3.1.2&#10;gunicorn==22.0.0
