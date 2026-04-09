@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Update Item | Grocery Store</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+    <div class="nav-left">🛒 Grocery Admin</div>
+    <div class="nav-right">
+        <a href="/">Dashboard</a>
+        <a href="/add">Add Item</a>
+        <a href="/logout" class="logout">Logout</a>
+    </div>
+</nav>
+
+<div class="container">
+    <h1>Update Item</h1>
+
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div class="toast {{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <form method="POST" class="form-card">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="name">Item Name *</label>
+                <input type="text" id="name" name="name" value="{{ item.name }}" required>
+            </div>
+            <div class="form-group">
+                <label for="brand">Brand</label>
+                <input type="text" id="brand" name="brand" value="{{ item.brand or '' }}" list="brands">
+                <datalist id="brands">
+                    {% for brand in brands %}
+                    <option value="{{ brand.name }}">
+                    {% endfor %}
+                </datalist>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="category_id">Category</label>
+                <select id="category_id" name="category_id">
+                    <option value="">Select Category</option>
+                    {% for category in categories %}
+                    <option value="{{ category.id }}" {% if category.id == item.category_id %}selected{% endif %}>{{ category.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="subcategory_id">Subcategory</label>
+                <select id="subcategory_id" name="subcategory_id">
+                    <option value="">Select Subcategory</option>
+                    {% for subcategory in subcategories %}
+                    <option value="{{ subcategory.id }}" {% if subcategory.id == item.subcategory_id %}selected{% endif %}>{{ subcategory.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="price">Price (₹) *</label>
+                <input type="number" id="price" name="price" value="{{ item.price }}" step="0.01" required>
+            </div>
+            <div class="form-group">
+                <label for="quantity">Quantity *</label>
+                <input type="number" id="quantity" name="quantity" value="{{ item.quantity }}" required>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="batch_no">Batch Number</label>
+                <input type="text" id="batch_no" name="batch_no" value="{{ item.batch_no or '' }}">
+            </div>
+            <div class="form-group">
+                <label for="expiry_date">Expiry Date</label>
+                <input type="date" id="expiry_date" name="expiry_date" value="{{ item.expiry_date or '' }}">
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary">Update Item</button>
+            <a href="/" class="btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<!-- Subcategories data for JavaScript -->
+<script type="application/json" id="subcategoriesData">
+{{ subcategories | tojson }}
+</script>
+
+<script>
+// Store subcategories data
+const allSubcategories = JSON.parse(document.getElementById('subcategoriesData').textContent);
+
+// Dynamic subcategory loading based on category selection
+document.getElementById('category_id').addEventListener('change', function() {
+    const categoryId = this.value;
+    const subcategorySelect = document.getElementById('subcategory_id');
+
+    // Clear current options
+    subcategorySelect.innerHTML = '<option value="">Select Subcategory</option>';
+
+    if (categoryId) {
+        // Filter subcategories by selected category
+        allSubcategories.forEach(function(sub) {
+            if (sub.category_id == categoryId) {
+                const option = document.createElement('option');
+                option.value = sub.id;
+                option.textContent = sub.name;
+                subcategorySelect.appendChild(option);
+            }
+        });
+    }
+});
+
+// Initialize subcategory selection on page load
+document.addEventListener('DOMContentLoaded', function() {
+    const categorySelect = document.getElementById('category_id');
+    if (categorySelect.value) {
+        categorySelect.dispatchEvent(new Event('change'));
+    }
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Grocery Store Admin</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('static', filename='charts.js') }}"></script>
+</head>
+<style>
+    /* RESET */
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* BODY */
+    body {
+        background-color: #f8fafc;
+        min-height: 100vh;
+        color: #1a202c;
+        line-height: 1.6;
+    }
+
+    /* NAVBAR */
+    .navbar {
+        background: #ffffff;
+        padding: 16px 40px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: #1a202c;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .nav-left {
+        font-size: 1.25rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #2b6cb0;
+    }
+
+    .nav-right {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .nav-right a {
+        text-decoration: none;
+        color: #4a5568;
+        font-weight: 500;
+        padding: 8px 16px;
+        border-radius: 6px;
+        transition: all 0.2s ease;
+    }
+
+    .nav-right a:hover {
+        background-color: #f7fafc;
+        color: #2b6cb0;
+    }
+
+    .logout {
+        background-color: #e53e3e;
+        color: white;
+    }
+
+    .logout:hover {
+        background-color: #c53030;
+        color: white;
+    }
+
+    .nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .dark-mode-toggle {
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 8px;
+        border-radius: 50%;
+        transition: all 0.2s ease;
+        font-size: 1.2rem;
+    }
+
+    .dark-mode-toggle:hover {
+        background: rgba(0,0,0,0.1);
+    }
+
+    .notification-bell {
+        position: relative;
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 8px;
+        border-radius: 50%;
+        transition: all 0.2s ease;
+        font-size: 1.2rem;
+        color: #4a5568;
+    }
+
+    .notification-bell:hover {
+        background: rgba(0,0,0,0.1);
+        color: #2b6cb0;
+    }
+
+    .notification-count {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        background: #e53e3e;
+        color: white;
+        border-radius: 50%;
+        width: 18px;
+        height: 18px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* CONTAINER */
+    .container {
+        max-width: 1200px;
+        margin: 32px auto;
+        background: #ffffff;
+        padding: 40px;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        border: 1px solid #e2e8f0;
+    }
+
+    h1 {
+        color: #1a202c;
+        margin-bottom: 32px;
+        font-size: 2.25rem;
+        text-align: center;
+        font-weight: 700;
+    }
+
+    /* DASHBOARD CARDS */
+    .dashboard-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 24px;
+        margin: 32px 0;
+    }
+
+    .card {
+        padding: 24px;
+        border-radius: 12px;
+        color: white;
+        text-align: center;
+        background: linear-gradient(135deg, #3182ce, #2c5282);
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .card h3 {
+        margin-bottom: 12px;
+        font-size: 1rem;
+        font-weight: 600;
+        opacity: 0.9;
+    }
+
+    .card p {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .blue {
+        background: linear-gradient(135deg, #3182ce, #2c5282);
+    }
+
+    .orange {
+        background: linear-gradient(135deg, #ed8936, #dd6b20);
+    }
+
+    .red {
+        background: linear-gradient(135deg, #e53e3e, #c53030);
+    }
+
+    /* FILTERS */
+    .filters-section {
+        background: #f7fafc;
+        padding: 32px;
+        border-radius: 12px;
+        margin: 32px 0;
+        border: 1px solid #e2e8f0;
+    }
+
+    .filters-section h3 {
+        margin-bottom: 24px;
+        color: #1a202c;
+        font-size: 1.25rem;
+        font-weight: 600;
+    }
+
+    .filters-form {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+
+    .filter-row {
+        display: flex;
+        gap: 24px;
+        flex-wrap: wrap;
+        align-items: end;
+    }
+
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 200px;
+        flex: 1;
+    }
+
+    .filter-group label {
+        font-weight: 600;
+        color: #4a5568;
+        font-size: 0.875rem;
+    }
+
+    .filter-group select,
+    .filter-group input {
+        padding: 10px 12px;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        font-size: 0.875rem;
+        background: white;
+        transition: border-color 0.2s ease;
+    }
+
+    .filter-group select:focus,
+    .filter-group input:focus {
+        outline: none;
+        border-color: #3182ce;
+        box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.1);
+    }
+
+    .filter-group input[type="number"] {
+        width: 100%;
+    }
+
+    .filter-group button {
+        padding: 10px 20px;
+        background: #3182ce;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: background-color 0.2s ease;
+    }
+
+    .filter-group button:hover {
+        background: #2c5282;
+    }
+
+    .clear-link {
+        color: #3182ce;
+        text-decoration: none;
+        font-weight: 500;
+        padding: 8px 16px;
+        border-radius: 6px;
+        transition: background-color 0.2s ease;
+    }
+
+    .clear-link:hover {
+        background: rgba(49, 130, 206, 0.1);
+    }
+
+    /* EXPORT SECTION */
+    .export-section {
+        background: #f7fafc;
+        padding: 24px;
+        border-radius: 12px;
+        margin: 24px 0;
+        border: 1px solid #e2e8f0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .export-section h3 {
+        margin: 0;
+        color: #1a202c;
+        font-size: 1.25rem;
+        font-weight: 600;
+    }
+
+    .export-buttons {
+        display: flex;
+        gap: 12px;
+    }
+
+    .export-btn {
+        padding: 10px 16px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 0.875rem;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s ease;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .csv-btn {
+        background: #38a169;
+        color: white;
+    }
+
+    .csv-btn:hover {
+        background: #2f855a;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(56, 161, 105, 0.3);
+    }
+
+    .excel-btn {
+        background: #3182ce;
+        color: white;
+    }
+
+    .excel-btn:hover {
+        background: #2c5282;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(49, 130, 206, 0.3);
+    }
+
+    /* BULK OPERATIONS */
+    .bulk-section {
+        background: #f7fafc;
+        padding: 24px;
+        border-radius: 12px;
+        margin: 24px 0;
+        border: 1px solid #e2e8f0;
+    }
+
+    .bulk-section h3 {
+        margin-bottom: 16px;
+        color: #1a202c;
+        font-size: 1.25rem;
+        font-weight: 600;
+    }
+
+    .bulk-form {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .bulk-controls {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
+    .select-all {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 500;
+        color: #4a5568;
+        cursor: pointer;
+    }
+
+    .select-all input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        cursor: pointer;
+    }
+
+    .bulk-actions {
+        display: flex;
+        gap: 12px;
+    }
+
+    .bulk-btn {
+        padding: 8px 16px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 500;
+        font-size: 0.875rem;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s ease;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .delete-btn {
+        background: #e53e3e;
+        color: white;
+    }
+
+    .delete-btn:hover {
+        background: #c53030;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(229, 62, 62, 0.3);
+    }
+
+    /* TABLE */
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 24px;
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        border: 1px solid #e2e8f0;
+    }
+
+    th, td {
+        padding: 12px 16px;
+        text-align: left;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    th {
+        background: #f7fafc;
+        color: #1a202c;
+        font-weight: 600;
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    tbody tr:hover {
+        background: #f7fafc;
+    }
+
+    .actions a {
+        margin: 0 4px;
+        text-decoration: none;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 0.875rem;
+        transition: all 0.2s ease;
+    }
+
+    .actions a:first-child {
+        background: #e6fffa;
+        color: #38a169;
+    }
+
+    .actions a:last-child {
+        background: #fed7d7;
+        color: #e53e3e;
+    }
+
+    .actions a:hover {
+        opacity: 0.8;
+    }
+
+    /* ALERT ROWS */
+    .low-stock {
+        background: #fefcbf;
+        border-left: 3px solid #d69e2e;
+    }
+
+    .expiring {
+        background: #fed7d7;
+        border-left: 3px solid #e53e3e;
+    }
+
+    /* TOAST */
+    .toast {
+        margin: 16px 0;
+        padding: 12px 16px;
+        border-radius: 8px;
+        font-weight: 500;
+        border-left: 4px solid;
+    }
+
+    .success {
+        background: #c6f6d5;
+        color: #22543d;
+        border-left-color: #38a169;
+    }
+
+    .warning {
+        background: #fef5e7;
+        color: #744210;
+        border-left-color: #d69e2e;
+    }
+
+    .danger {
+        background: #fed7d7;
+        color: #742a2a;
+        border-left-color: #e53e3e;
+    }
+
+    .info {
+        background: #bee3f8;
+        color: #2a4365;
+        border-left-color: #3182ce;
+    }
+
+    /* EMPTY */
+    .empty-msg {
+        margin-top: 32px;
+        font-style: italic;
+        text-align: center;
+        color: #718096;
+        font-size: 1rem;
+    }
+
+    /* CHARTS SECTION */
+    .charts-section {
+        margin-top: 48px;
+        padding: 32px;
+        background: #f7fafc;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+    }
+
+    .charts-section h2 {
+        color: #1a202c;
+        margin-bottom: 32px;
+        text-align: center;
+        font-size: 1.75rem;
+        font-weight: 600;
+    }
+
+    .charts-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+        gap: 24px;
+    }
+
+    .chart-wrapper {
+        background: white;
+        padding: 24px;
+        border-radius: 8px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        border: 1px solid #e2e8f0;
+    }
+
+    .chart-wrapper h3 {
+        color: #1a202c;
+        margin-bottom: 16px;
+        text-align: center;
+        font-size: 1.125rem;
+        font-weight: 600;
+    }
+
+    .chart-legend {
+        display: flex;
+        justify-content: center;
+        gap: 16px;
+        margin-top: 16px;
+        flex-wrap: wrap;
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.875rem;
+        color: #4a5568;
+    }
+
+    .legend-color {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        display: inline-block;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+        .container {
+            margin: 16px;
+            padding: 24px;
+        }
+
+        .dashboard-cards {
+            grid-template-columns: 1fr;
+        }
+
+        .filter-row {
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .charts-container {
+            grid-template-columns: 1fr;
+        }
+
+        .navbar {
+            padding: 12px 20px;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .nav-right {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+    }
+</style>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+    <div class="nav-left">🛒 Grocery Admin</div>
+    <div class="nav-right">
+        {% if session.user_id %}
+            <a href="/">Dashboard</a>
+            <a href="/add">Add Item</a>
+            <a href="/categories">Categories</a>
+            <a href="/subcategories">Subcategories</a>
+            {% if session.role == "admin" %}
+                <a href="/branches">Branches</a>
+                <a href="/register">Register</a>
+                <a href="/profile">Profile</a>
+            {% endif %}
+
+            <div class="nav-actions">
+                <button class="dark-mode-toggle" onclick="toggleDarkMode()" title="Toggle Dark Mode">
+                    {% if session.dark_mode %}☀️{% else %}🌙{% endif %}
+                </button>
+                <button class="notification-bell" onclick="window.location.href='/notifications'" title="Notifications">
+                    🔔
+                    {% if unread_notifications > 0 %}
+                        <span class="notification-count">{{ unread_notifications }}</span>
+                    {% endif %}
+                </button>
+            </div>
+
+            <a href="/logout" class="logout">Logout</a>
+        {% else %}
+            <a href="/login">Login</a>
+        {% endif %}
+    </div>
+</nav>
+
+<div class="container">
+
+    <h1>Dashboard</h1>
+
+    <!-- DASHBOARD CARDS -->
+    <div class="dashboard-cards">
+        <div class="card blue">
+            <h3>Total Items</h3>
+            <p>{{ total_items }}</p>
+        </div>
+        <div class="card orange">
+            <h3>Low Stock</h3>
+            <p>{{ low_stock }}</p>
+        </div>
+        <div class="card red">
+            <h3>Expiring Soon</h3>
+            <p>{{ expiring_soon }}</p>
+        </div>
+    </div>
+
+    
+
+    <!-- TOAST FLASH MESSAGES -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div class="toast {{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <!-- ADVANCED SEARCH & FILTERS -->
+    <div class="filters-section">
+        <h3>Advanced Filters</h3>
+        <form action="/" method="GET" class="filters-form">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label>Category:</label>
+                    <select name="category">
+                        <option value="">All Categories</option>
+                        {% for cat in categories %}
+                        <option value="{{ cat.name }}" {% if cat.name == category_filter %}selected{% endif %}>{{ cat.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Brand:</label>
+                    <select name="brand">
+                        <option value="">All Brands</option>
+                        {% for br in brands %}
+                        <option value="{{ br.name }}" {% if br.name == brand_filter %}selected{% endif %}>{{ br.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Price Range:</label>
+                    <input type="number" name="min_price" placeholder="Min" value="{{ min_price }}">
+                    <input type="number" name="max_price" placeholder="Max" value="{{ max_price }}">
+                </div>
+            </div>
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label>Stock Range:</label>
+                    <input type="number" name="min_stock" placeholder="Min" value="{{ min_stock }}">
+                    <input type="number" name="max_stock" placeholder="Max" value="{{ max_stock }}">
+                </div>
+                <div class="filter-group">
+                    <label>Expiry Status:</label>
+                    <select name="expiry">
+                        <option value="">All Items</option>
+                        <option value="expired" {% if expiry_filter == 'expired' %}selected{% endif %}>Expired</option>
+                        <option value="expiring_soon" {% if expiry_filter == 'expiring_soon' %}selected{% endif %}>Expiring Soon (7 days)</option>
+                        <option value="expiring_month" {% if expiry_filter == 'expiring_month' %}selected{% endif %}>Expiring Soon (30 days)</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <button type="submit">Apply Filters</button>
+                    <a href="/" class="clear-link">Clear All</a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- EXPORT OPTIONS -->
+    <div class="export-section">
+        <h3>Export Data</h3>
+        <div class="export-buttons">
+            <a href="/export" class="export-btn csv-btn">
+                <i class="fas fa-file-csv"></i> Export as CSV
+            </a>
+            <a href="/export_excel" class="export-btn excel-btn">
+                <i class="fas fa-file-excel"></i> Export as Excel
+            </a>
+        </div>
+    </div>
+
+    <!-- BULK OPERATIONS -->
+    <div class="bulk-section">
+        <h3>Bulk Operations</h3>
+        <form method="POST" action="/bulk_delete" id="bulkForm" class="bulk-form">
+            <div class="bulk-controls">
+                <label class="select-all">
+                    <input type="checkbox" id="selectAll" onchange="toggleSelectAll()">
+                    Select All
+                </label>
+                <div class="bulk-actions">
+                    <button type="submit" class="bulk-btn delete-btn" onclick="return confirmBulkDelete()">
+                        <i class="fas fa-trash"></i> Delete Selected
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- ITEMS TABLE -->
+    <table>
+        <thead>
+            <tr>
+                <th class="checkbox-column">
+                    <input type="checkbox" id="selectAllTable" onchange="toggleSelectAllTable()">
+                </th>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Brand</th>
+                <th>Category</th>
+                <th>Subcategory</th>
+                <th>Batch No</th>
+                <th>Expiry Date</th>
+                <th>Price (₹)</th>
+                <th>Stock</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+        {% for item in items %}
+            <tr class="
+                {% if item.low_stock %}low-stock{% endif %}
+                {% if item.expiring_soon %}expiring{% endif %}
+            ">
+                <td class="checkbox-column">
+                    <input type="checkbox" name="item_ids" value="{{ item.id }}" onchange="updateSelectAll()">
+                </td>
+                <td>{{ item.id }}</td>
+                <td>{{ item.name }}</td>
+                <td>{{ item.brand or "-" }}</td>
+                <td>{{ item.category or "-" }}</td>
+                <td>{{ item.subcategory or "-" }}</td>
+                <td>{{ item.batch_no or "-" }}</td>
+                <td>
+                    {% if item.expiry_date %}
+                        {{ item.expiry_date }}
+                        {% if item.days_until_expiry is not none %}
+                            {% if item.days_until_expiry < 0 %}
+                                <span style="color: red;">(Expired)</span>
+                            {% elif item.days_until_expiry == 0 %}
+                                <span style="color: red;">(Expires today)</span>
+                            {% elif item.days_until_expiry <= 7 %}
+                                <span style="color: orange;">({{ item.days_until_expiry }} days)</span>
+                            {% endif %}
+                        {% endif %}
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+                <td>{{ item.price }}</td>
+                <td>{{ item.quantity }}</td>
+                <td class="actions">
+                    <a href="/update/{{ item.id }}">✏</a>
+                    <a href="/delete/{{ item.id }}"
+                       onclick="return confirm('Delete this item?')">🗑</a>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    {% if not items %}
+        <p class="empty-msg">No items found.</p>
+    {% endif %}
+    
+    <!-- CHARTS SECTION -->
+    <div class="charts-section">
+        <h2><i class="fas fa-chart-bar"></i> Analytics Dashboard</h2>
+        <div class="charts-container">
+            <div class="chart-wrapper">
+                <h3><i class="fas fa-chart-pie"></i> Stock Status Distribution</h3>
+                <canvas id="stockChart" width="100" height="100"></canvas>
+                <div class="chart-legend">
+                    <div class="legend-item">
+                        <span class="legend-color" style="background: #10b981;"></span>
+                        <span>Normal Stock</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color" style="background: #f59e0b;"></span>
+                        <span>Low Stock</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color" style="background: #ef4444;"></span>
+                        <span>Expiring Soon</span>
+                    </div>
+                </div>
+            </div>
+            <div class="chart-wrapper">
+                <h3><i class="fas fa-chart-line"></i> Items by Category</h3>
+                <canvas id="categoryChart" width="150" height="150"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart Data -->
+    <script type="application/json" id="chartData">
+    {
+        "stockData": [{{ total_items - low_stock - expiring_soon }}, {{ low_stock }}, {{ expiring_soon }}],
+        "categoryData": {{ category_data | tojson }}
+    }
+    </script>
+
+    <script>
+        // Dark Mode Toggle
+        function toggleDarkMode() {
+            fetch('/toggle_dark_mode', {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => {
+                if (response.ok) {
+                    location.reload();
+                }
+            })
+            .catch(error => {
+                console.error('Error toggling dark mode:', error);
+            });
+        }
+
+        // Bulk Operations Functions
+        function toggleSelectAll() {
+            const selectAllCheckbox = document.getElementById('selectAll');
+            const checkboxes = document.querySelectorAll('input[name="item_ids"]');
+
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = selectAllCheckbox.checked;
+            });
+        }
+
+        function toggleSelectAllTable() {
+            const selectAllTableCheckbox = document.getElementById('selectAllTable');
+            const checkboxes = document.querySelectorAll('input[name="item_ids"]');
+
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = selectAllTableCheckbox.checked;
+            });
+
+            // Update the bulk section select all checkbox
+            updateSelectAll();
+        }
+
+        function updateSelectAll() {
+            const checkboxes = document.querySelectorAll('input[name="item_ids"]');
+            const selectAllCheckbox = document.getElementById('selectAll');
+            const selectAllTableCheckbox = document.getElementById('selectAllTable');
+
+            const checkedBoxes = document.querySelectorAll('input[name="item_ids"]:checked');
+            const totalBoxes = checkboxes.length;
+
+            // Update both select all checkboxes based on individual selections
+            selectAllCheckbox.checked = checkedBoxes.length === totalBoxes && totalBoxes > 0;
+            selectAllTableCheckbox.checked = checkedBoxes.length === totalBoxes && totalBoxes > 0;
+        }
+
+        function confirmBulkDelete() {
+            const checkedBoxes = document.querySelectorAll('input[name="item_ids"]:checked');
+            if (checkedBoxes.length === 0) {
+                alert('Please select at least one item to delete.');
+                return false;
+            }
+
+            const confirmMessage = `Are you sure you want to delete ${checkedBoxes.length} item(s)? This action cannot be undone.`;
+            return confirm(confirmMessage);
+        }
+
+        // Initialize event listeners when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add event listeners to individual checkboxes
+            const checkboxes = document.querySelectorAll('input[name="item_ids"]');
+            checkboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', updateSelectAll);
+            });
+        });
+    </script>
+
+</div>
+
+
+
+</body>
+</html>

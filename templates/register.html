@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Register User | Grocery Store</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f4f4;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+}
+
+.register-container {
+    background: white;
+    padding: 40px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    width: 400px;
+    text-align: center;
+}
+
+.register-container h2 {
+    color: #333;
+    margin-bottom: 20px;
+}
+
+/* INPUTS */
+input, select {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 15px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 16px;
+    box-sizing: border-box;
+}
+
+input::placeholder {
+    color: #999;
+}
+
+select option {
+    color: #000;
+}
+
+/* BUTTON */
+button {
+    width: 100%;
+    padding: 12px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 16px;
+    cursor: pointer;
+    margin-bottom: 10px;
+}
+
+button:hover {
+    background-color: #0056b3;
+}
+
+/* FLASH */
+.flash {
+    padding: 10px;
+    margin-bottom: 15px;
+    border-radius: 4px;
+    font-weight: 600;
+}
+
+.success {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+.danger {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+
+.warning {
+    background-color: #fff3cd;
+    color: #856404;
+}
+
+.info {
+    background-color: #d1ecf1;
+    color: #0c5460;
+}
+
+/* FOOTER */
+.footer {
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+.footer a {
+    color: #007bff;
+    text-decoration: none;
+}
+
+.footer a:hover {
+    text-decoration: underline;
+}
+</style>
+</head>
+
+<body>
+
+<div class="register-container">
+    <h2>👤 Create User</h2>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST">
+        {% if not show_otp %}
+        <!-- Step 1: Registration Form -->
+        <input type="text" name="username" placeholder="👤 Username" value="{{ username or '' }}" required>
+        <input type="email" name="email" placeholder="📧 Email Address" value="{{ email or '' }}" required>
+        <input type="password" name="password" placeholder="🔒 Password" value="{{ password or '' }}" required>
+        <input type="password" name="confirm_password" placeholder="🔒 Confirm Password" required>
+        <select name="role" required>
+            <option value="">Select Role</option>
+            <option value="employee" {% if role == 'employee' %}selected{% endif %}>Employee</option>
+            <option value="admin" {% if role == 'admin' %}selected{% endif %}>Admin</option>
+        </select>
+
+        <button type="submit">📤 Send Verification Code</button>
+        {% else %}
+        <!-- Step 2: OTP Verification -->
+        <div style="background: rgba(255,255,255,0.1); padding: 20px; border-radius: 12px; margin-bottom: 20px; border-left: 4px solid #ff6ec4;">
+            <h3 style="color: #fff; margin: 0 0 10px 0; font-size: 16px;">🔢 Enter Verification Code</h3>
+            <p style="color: #e0e0e0; margin: 0 0 15px 0; font-size: 14px;">Code sent to: <strong>{{ email }}</strong></p>
+            <input type="text" name="otp" placeholder="000000" maxlength="6" pattern="[0-9]{6}"
+                   style="text-align: center; font-size: 20px; font-weight: bold; letter-spacing: 8px; background: rgba(255,255,255,0.9); color: #000;" required>
+            <br><button type="button" onclick="resendOTP()" style="background: none; border: none; color: #ff6ec4; text-decoration: underline; cursor: pointer; font-size: 12px; margin-top: 10px;">Resend Code</button>
+        </div>
+
+        <!-- Hidden fields to preserve form data -->
+        <input type="hidden" name="username" value="{{ username }}">
+        <input type="hidden" name="email" value="{{ email }}">
+        <input type="hidden" name="password" value="{{ password }}">
+        <input type="hidden" name="role" value="{{ role }}">
+
+        <div style="display: flex; gap: 10px;">
+            <button type="button" onclick="goBack()" style="width: auto; padding: 10px 15px; background: rgba(255,255,255,0.2); border-radius: 20px; font-size: 14px;">← Back</button>
+            <button type="submit" style="flex: 1;">✅ Verify & Create Account</button>
+        </div>
+        {% endif %}
+    </form>
+
+    <div class="footer">
+        <a href="/login">🔐 Already have an account? Login</a>
+    </div>
+</div>
+
+<script>
+function resendOTP() {
+    // Clear OTP field and resubmit form to resend OTP
+    const otpInput = document.querySelector('input[name="otp"]');
+    if (otpInput) {
+        otpInput.value = '';
+    }
+    document.querySelector('form').submit();
+}
+
+function goBack() {
+    // Redirect to register page to start over
+    window.location.href = '/register';
+}
+</script>
+
+{% if show_otp %}
+<script>
+// Auto-focus OTP input when shown
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initOTPInput);
+} else {
+    initOTPInput();
+}
+
+function initOTPInput() {
+    const otpInput = document.querySelector('input[name="otp"]');
+    if (otpInput) {
+        otpInput.focus();
+        // Auto-submit when 6 digits entered
+        otpInput.addEventListener('input', function(e) {
+            if (e.target.value.length === 6 && /^\d{6}$/.test(e.target.value)) {
+                setTimeout(() => e.target.form.submit(), 500);
+            }
+        });
+    }
+}
+</script>
+{% endif %}
+
+</body>
+</html>

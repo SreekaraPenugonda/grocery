@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Login | Grocery Store</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f4f4;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+}
+
+.login-container {
+    background: white;
+    padding: 40px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    width: 400px;
+    text-align: center;
+}
+
+.login-container h2 {
+    color: #333;
+    margin-bottom: 20px;
+}
+
+/* INPUTS */
+input {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 15px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 16px;
+    box-sizing: border-box;
+}
+
+input::placeholder {
+    color: #999;
+}
+
+/* BUTTON */
+button {
+    width: 100%;
+    padding: 12px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 16px;
+    cursor: pointer;
+    margin-bottom: 10px;
+}
+
+button:hover {
+    background-color: #0056b3;
+}
+
+/* FLASH MESSAGES */
+.flash {
+    padding: 10px;
+    margin-bottom: 15px;
+    border-radius: 4px;
+    font-weight: 600;
+}
+
+.success {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+.danger {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+
+.warning {
+    background-color: #fff3cd;
+    color: #856404;
+}
+
+.info {
+    background-color: #d1ecf1;
+    color: #0c5460;
+}
+
+/* Links */
+a {
+    color: #007bff;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAV -->
+
+
+<!-- LOGIN -->
+<div class="login-container">
+    <h2>🔐 Login</h2>
+
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST">
+        {% if not show_otp %}
+        <!-- Step 1: Email Input -->
+        <input type="email" name="email" placeholder="📧 Email Address" value="{{ email or '' }}" required>
+        <button type="submit">📤 Send OTP</button>
+        {% else %}
+        <!-- Step 2: OTP Input -->
+        <input type="hidden" name="email" value="{{ email }}">
+        <div style="background: rgba(255,255,255,0.1); padding: 20px; border-radius: 12px; margin-bottom: 20px; border-left: 4px solid #ff6ec4;">
+            <h3 style="color: #fff; margin: 0 0 10px 0; font-size: 16px;">🔢 Enter OTP</h3>
+            <p style="color: #e0e0e0; margin: 0 0 15px 0; font-size: 14px;">OTP sent to: <strong>{{ email }}</strong></p>
+            <input type="text" name="otp" placeholder="000000" maxlength="6" pattern="[0-9]{6}"
+                   style="text-align: center; font-size: 20px; font-weight: bold; letter-spacing: 8px; background: rgba(255,255,255,0.9); color: #000;" required>
+            <br><button type="button" onclick="resendOTP()" style="background: none; border: none; color: #ff6ec4; text-decoration: underline; cursor: pointer; font-size: 12px; margin-top: 10px;">Resend OTP</button>
+        </div>
+
+        <div style="display: flex; gap: 10px;">
+            <button type="button" onclick="goBack()" style="width: auto; padding: 10px 15px; background: rgba(255,255,255,0.2); border-radius: 20px; font-size: 14px;">← Back</button>
+            <button type="submit" style="flex: 1;">✅ Verify & Login</button>
+        </div>
+        {% endif %}
+    </form>
+
+    <div style="margin-top: 25px; text-align: center;">
+        <a href="/register" style="color: #ff6ec4; text-decoration: none; display: block; margin: 8px 0;">👤 Don't have an account? Register</a>
+        <a href="/login" style="color: #044814; text-decoration: none; display: block; margin: 8px 0;">LOGIN</a>
+        <a href="/forgot_password" style="color: #7873f5; text-decoration: none; display: block; margin: 8px 0;">🔑 Forgot Password?</a>
+    </div>
+</div>
+
+<script>
+function resendOTP() {
+    // Clear OTP field and resubmit form to resend OTP
+    const otpInput = document.querySelector('input[name="otp"]');
+    if (otpInput) {
+        otpInput.value = '';
+    }
+    document.querySelector('form').submit();
+}
+
+function goBack() {
+    // Redirect to login page to start over
+    window.location.href = '/login';
+}
+</script>
+
+{% if show_otp %}
+<script>
+// Auto-focus OTP input when shown
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initOTPInput);
+} else {
+    initOTPInput();
+}
+
+
+</script>
+{% endif %}
+
+</body>
+</html>

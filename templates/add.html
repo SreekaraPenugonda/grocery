@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Add Item</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        h2 {
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        form {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .input-icon {
+            position: relative;
+        }
+
+        .input-icon i {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 2px rgba(0,123,255,0.25);
+        }
+
+        .full-width {
+            grid-column: span 2;
+        }
+
+        .help-text {
+            font-size: 12px;
+            color: #777;
+            margin-top: 5px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            justify-content: space-between;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            transition: background-color 0.3s;
+        }
+
+        .btn-primary {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #218838;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #545b62;
+        }
+
+        .link-button {
+            font-size: 14px;
+            color: #007bff;
+            text-decoration: none;
+            margin-top: 5px;
+            display: inline-block;
+        }
+
+        .link-button:hover {
+            text-decoration: underline;
+        }
+
+        /* FLASH MESSAGES */
+        .alert {
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .alert-warning {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .alert-info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2><i class="fas fa-plus-circle"></i> Add Grocery Item</h2>
+
+        <!-- FLASH MESSAGES -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        <i class="fas fa-info-circle"></i>
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST">
+            <div class="form-grid">
+                <!-- Item Name -->
+                <div class="form-group input-icon">
+                    <label><i class="fas fa-tag"></i> Item Name</label>
+                    <input type="text" name="name" placeholder="Enter item name" required>
+                    <i class="fas fa-box"></i>
+                </div>
+
+                <!-- Price -->
+                <div class="form-group input-icon">
+                    <label><i class="fas fa-rupee-sign"></i> Price (₹)</label>
+                    <input type="number" name="price" placeholder="0.00" step="0.01" min="0" required>
+                    <i class="fas fa-money-bill-wave"></i>
+                </div>
+
+                <!-- Quantity -->
+                <div class="form-group input-icon">
+                    <label><i class="fas fa-cubes"></i> Stock Quantity</label>
+                    <input type="number" name="quantity" placeholder="0" min="0" required>
+                    <i class="fas fa-hashtag"></i>
+                </div>
+
+                <!-- Low Stock Threshold -->
+                <div class="form-group input-icon">
+                    <label><i class="fas fa-exclamation-triangle"></i> Low Stock Alert</label>
+                    <input type="number" name="low_stock_threshold" value="10" min="0" required>
+                    <i class="fas fa-bell"></i>
+                    <div class="help-text">Get notified when stock falls below this number</div>
+                </div>
+
+                <!-- Category -->
+                <div class="form-group">
+                    <label><i class="fas fa-folder"></i> Category</label>
+                    <select name="category_id" required>
+                        <option value="">-- Select Category --</option>
+                        {% for category in categories %}
+                            <option value="{{ category.id }}">{{ category.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <a href="/categories" class="link-button">
+                        <i class="fas fa-plus"></i> Add Category
+                    </a>
+                </div>
+
+                <!-- Subcategory -->
+                <div class="form-group">
+                    <label><i class="fas fa-folder-open"></i> Subcategory</label>
+                    <select name="subcategory_id" required>
+                        <option value="">-- Select Subcategory --</option>
+                        {% for subcategory in subcategories %}
+                            <option value="{{ subcategory.id }}">{{ subcategory.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <a href="/subcategories" class="link-button">
+                        <i class="fas fa-plus"></i> Add Subcategory
+                    </a>
+                </div>
+
+                <!-- Brand -->
+                <div class="form-group input-icon">
+                    <label><i class="fas fa-trademark"></i> Brand</label>
+                    <input type="text" name="brand" placeholder="Enter brand name" required>
+                    <i class="fas fa-industry"></i>
+                </div>
+
+                <!-- Expiry Date -->
+                <div class="form-group input-icon">
+                    <label><i class="fas fa-calendar-times"></i> Expiry Date</label>
+                    <input type="date" name="expiry_date">
+                    <i class="fas fa-calendar-alt"></i>
+                    <div class="help-text">Optional: Leave empty if item doesn't expire</div>
+                </div>
+
+                <!-- Batch Number -->
+                <div class="form-group input-icon full-width">
+                    <label><i class="fas fa-barcode"></i> Batch Number</label>
+                    <input type="text" name="batch_no" placeholder="Enter batch number (optional)">
+                    <i class="fas fa-qrcode"></i>
+                    <div class="help-text">Optional: Useful for tracking specific batches</div>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <a href="/" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Add Item
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // Auto-format price input
+        document.querySelector('input[name="price"]').addEventListener('blur', function(e) {
+            const value = parseFloat(e.target.value);
+            if (!isNaN(value)) {
+                e.target.value = value.toFixed(2);
+            }
+        });
+
+        // Set minimum date for expiry to today
+        const expiryInput = document.querySelector('input[name="expiry_date"]');
+        if (expiryInput) {
+            const today = new Date().toISOString().split('T')[0];
+            expiryInput.setAttribute('min', today);
+        }
+
+        // Dynamic subcategory loading based on category (if needed in future)
+        document.querySelector('select[name="category_id"]').addEventListener('change', function(e) {
+            // This could be enhanced to dynamically load subcategories via AJAX
+            console.log('Category changed:', e.target.value);
+        });
+    </script>
+</body>
+</html>

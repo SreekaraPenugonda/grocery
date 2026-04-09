@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Store Profile | Grocery Store</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<style>
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f8fafc;
+        min-height: 100vh;
+        color: #1a202c;
+        line-height: 1.6;
+    }
+
+    .navbar {
+        background: #ffffff;
+        padding: 16px 40px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: #1a202c;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .nav-left {
+        font-size: 1.25rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #2b6cb0;
+    }
+
+    .nav-right a {
+        margin-left: 24px;
+        text-decoration: none;
+        color: #4a5568;
+        font-weight: 500;
+        padding: 8px 16px;
+        border-radius: 6px;
+        transition: all 0.2s ease;
+    }
+
+    .nav-right a:hover {
+        background-color: #f7fafc;
+        color: #2b6cb0;
+    }
+
+    .logout {
+        background-color: #e53e3e;
+        color: white;
+    }
+
+    .logout:hover {
+        background-color: #c53030;
+        color: white;
+    }
+
+    .container {
+        max-width: 800px;
+        margin: 32px auto;
+        background: #ffffff;
+        padding: 40px;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        border: 1px solid #e2e8f0;
+    }
+
+    h1 {
+        color: #1a202c;
+        margin-bottom: 32px;
+        font-size: 2.25rem;
+        text-align: center;
+        font-weight: 700;
+    }
+
+    .profile-form {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .form-group label {
+        font-weight: 600;
+        color: #4a5568;
+        font-size: 0.875rem;
+    }
+
+    .form-group input,
+    .form-group textarea {
+        padding: 12px 16px;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        font-size: 0.875rem;
+        background: white;
+        transition: border-color 0.2s ease;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: #3182ce;
+        box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.1);
+    }
+
+    .form-group textarea {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 16px;
+        justify-content: center;
+        margin-top: 32px;
+    }
+
+    .btn {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        display: inline-block;
+        text-align: center;
+    }
+
+    .btn-primary {
+        background: #3182ce;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #2c5282;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(49, 130, 206, 0.3);
+    }
+
+    .btn-secondary {
+        background: #e2e8f0;
+        color: #4a5568;
+    }
+
+    .btn-secondary:hover {
+        background: #cbd5e0;
+    }
+
+    .notification-section {
+        margin-top: 48px;
+        padding: 24px;
+        background: #f7fafc;
+        border-radius: 8px;
+        border: 1px solid #e2e8f0;
+    }
+
+    .notification-section h2 {
+        margin-bottom: 24px;
+        color: #1a202c;
+        font-size: 1.5rem;
+        font-weight: 600;
+    }
+
+    .notification-form {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .notification-form .form-group {
+        margin-bottom: 0;
+    }
+
+    .notification-form textarea {
+        min-height: 80px;
+    }
+
+    .type-selector {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .type-option {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .type-option input[type="radio"] {
+        margin: 0;
+    }
+
+    .back-link {
+        display: inline-block;
+        margin-top: 24px;
+        color: #3182ce;
+        text-decoration: none;
+        font-weight: 500;
+        padding: 8px 16px;
+        border-radius: 6px;
+        transition: background-color 0.2s ease;
+    }
+
+    .back-link:hover {
+        background: rgba(49, 130, 206, 0.1);
+    }
+
+/* FORMS */
+.form-card {
+    background: #f9fafb;
+    padding: 2rem;
+    border-radius: 12px;
+    margin-bottom: 2rem;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.form-group label {
+    font-weight: 600;
+    color: #1f2937;
+    font-size: 0.875rem;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+    padding: 0.75rem 1rem;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    background: white;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: #4f46e5;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+    margin-top: 2rem;
+}
+
+/* BUTTONS */
+.btn {
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    text-decoration: none;
+    display: inline-block;
+    text-align: center;
+    font-size: 0.875rem;
+}
+
+.btn-primary {
+    background: #4f46e5;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #4338ca;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.btn-secondary {
+    background: #e2e8f0;
+    color: #4a5568;
+    border: 1px solid #d1d5db;
+}
+
+.btn-secondary:hover {
+    background: #cbd5e0;
+    transform: translateY(-1px);
+}
+
+.btn-danger {
+    background: #ef4444;
+    color: white;
+}
+
+.btn-danger:hover {
+    background: #dc2626;
+    transform: translateY(-1px);
+}
+
+.btn-small {
+    padding: 0.5rem 1rem;
+    font-size: 0.75rem;
+}
+
+/* BRANCH CARDS */
+.branches-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+}
+
+.branch-card {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    border: 1px solid #e5e7eb;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.branch-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+.branch-card h4 {
+    color: #4f46e5;
+    margin-bottom: 1rem;
+    font-size: 1.25rem;
+}
+
+.branch-card p {
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+}
+
+.branch-card strong {
+    color: #1f2937;
+}
+
+.branch-actions {
+    margin-top: 1rem;
+    display: flex;
+    gap: 0.5rem;
+}
+
+/* NOTIFICATION SECTION */
+.notification-section {
+    margin-top: 3rem;
+    padding: 2rem;
+    background: linear-gradient(135deg, #fef3c7, #fde68a);
+    border-radius: 12px;
+    border: 1px solid #f59e0b;
+}
+
+.notification-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.type-selector {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.type-option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.type-option input[type="radio"] {
+    margin: 0;
+    accent-color: #4f46e5;
+}
+
+/* BACK LINK */
+.back-link {
+    display: inline-block;
+    margin-top: 2rem;
+    color: #4f46e5;
+    text-decoration: none;
+    font-weight: 500;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.back-link:hover {
+    background: rgba(79, 70, 229, 0.1);
+    transform: translateX(-2px);
+}
+
+/* RESPONSIVE DESIGN */
+@media (max-width: 768px) {
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .branches-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ANIMATIONS */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.branch-card {
+    animation: fadeIn 0.6s ease-out;
+    animation-fill-mode: both;
+}
+
+.branch-card:nth-child(1) { animation-delay: 0.1s; }
+.branch-card:nth-child(2) { animation-delay: 0.2s; }
+.branch-card:nth-child(3) { animation-delay: 0.3s; }
+.branch-card:nth-child(4) { animation-delay: 0.4s; }
+
+/* ENTHUSIASTIC TOUCHES */
+.btn-primary::before {
+    content: "✨";
+    margin-right: 0.5rem;
+}
+
+.branch-card::before {
+    content: "🏢";
+    font-size: 1.5rem;
+    margin-right: 0.5rem;
+}
+
+.notification-section::before {
+    content: "📢";
+    font-size: 1.5rem;
+    margin-right: 0.5rem;
+}
+</style>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+    <div class="nav-left"> Grocery Admin</div>
+    <div class="nav-right">
+        {% if session.user_id %}
+            <a href="/">Dashboard</a>
+            <a href="/add">Add Item</a>
+            <a href="/categories">Categories</a>
+            <a href="/subcategories">Subcategories</a>
+            {% if session.role == "admin" %}
+                <a href="/branches">Branches</a>
+                <a href="/register">Register</a>
+                <a href="/profile" class="active">Profile</a>
+            {% endif %}
+            <a href="/logout" class="logout">Logout</a>
+        {% else %}
+            <a href="/login">Login</a>
+        {% endif %}
+    </div>
+</nav>
+
+<div class="container">
+    <h1>Store Profile Management</h1>
+
+    <form method="POST" class="profile-form">
+        <div class="form-group">
+            <label for="name">Store Name *</label>
+            <input type="text" id="name" name="name" value="{{ profile.name if profile else '' }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="address">Address</label>
+            <textarea id="address" name="address" placeholder="Enter store address">{{ profile.address if profile else '' }}</textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="phone">Phone Number</label>
+            <input type="tel" id="phone" name="phone" value="{{ profile.phone if profile else '' }}" placeholder="Enter phone number">
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" value="{{ profile.email if profile else '' }}" placeholder="Enter email address">
+        </div>
+
+        <div class="form-group">
+            <label for="website">Website</label>
+            <input type="url" id="website" name="website" value="{{ profile.website if profile else '' }}" placeholder="https://example.com">
+        </div>
+
+        <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" placeholder="Brief description of your store">{{ profile.description if profile else '' }}</textarea>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save Profile</button>
+            <a href="/" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+
+    <div class="branch-section">
+        <h2>Branch Management</h2>
+        <p><a href="/branches" class="btn btn-secondary">Manage Branches</a></p>
+
+        {% if branches %}
+        <div class="branches-list">
+            <h3>Current Branches</h3>
+            <div class="branches-grid">
+                {% for branch in branches %}
+                <div class="branch-card">
+                    <h4>{{ branch.name }}</h4>
+                    <p><strong>Address:</strong> {{ branch.address or 'Not specified' }}</p>
+                    <p><strong>Phone:</strong> {{ branch.phone or 'Not specified' }}</p>
+                    <p><strong>Email:</strong> {{ branch.email or 'Not specified' }}</p>
+                    <div class="branch-actions">
+                        <a href="/update_branch/{{ branch.id }}" class="btn-small btn-secondary">Edit</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% else %}
+        <p>No branches configured. <a href="/branches">Add your first branch</a>.</p>
+        {% endif %}
+    </div>
+
+    <div class="notification-section">
+        <h2>Send Notification to All Users</h2>
+        <form method="POST" action="/create_notification" class="notification-form">
+            <div class="form-group">
+                <label for="title">Notification Title</label>
+                <input type="text" id="title" name="title" required placeholder="Enter notification title">
+            </div>
+
+            <div class="form-group">
+                <label for="message">Message</label>
+                <textarea id="message" name="message" required placeholder="Enter notification message"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Type</label>
+                <div class="type-selector">
+                    <div class="type-option">
+                        <input type="radio" id="info" name="type" value="info" checked>
+                        <label for="info">Info</label>
+                    </div>
+                    <div class="type-option">
+                        <input type="radio" id="success" name="type" value="success">
+                        <label for="success">Success</label>
+                    </div>
+                    <div class="type-option">
+                        <input type="radio" id="warning" name="type" value="warning">
+                        <label for="warning">Warning</label>
+                    </div>
+                    <div class="type-option">
+                        <input type="radio" id="danger" name="type" value="danger">
+                        <label for="danger">Danger</label>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Send Notification</button>
+        </form>
+    </div>
+
+    <a href="/" class="back-link">← Back to Dashboard</a>
+</div>
+
+</body>
+</html>
